@@ -42,7 +42,7 @@ export default function Login({ onLoginSuccess }){
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        if(formData.email === "apo@a.c" && formData.password === "Apo123456?"){
+        if((formData.email === "apo@a.c" && formData.password === "Apo123456?") || (formData.email === "admin@a.c" && formData.password === "Admin123456?")) {
             setFormData(initialValues);
             if(onLoginSuccess) {
                 onLoginSuccess();
