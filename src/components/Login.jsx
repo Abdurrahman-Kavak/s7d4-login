@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Button, Card, CardBody, CardHeader, Form, FormGroup, Input, Label, FormFeedback } from 'reactstrap';
-import axios from 'axios';
+import { getUsers } from './usersDb';
 
 const initialValues = {
     email: '',
@@ -13,7 +13,7 @@ const errorMessages = {
     password: "En az 8 karakter, en az 1 büyük harf, en az 1 küçük harf, en az 1 sayı ve en az 1 özel karakter içermelidir",
 }
 
-export default function Login({ onLoginSuccess }){
+export default function Login({ onLoginSuccess, onRegisterClick, onResetClick }){
     const [formData, setFormData] = useState(initialValues);
     const [errors, setErrors] = useState({ email: false, password: false });
     const [isValid, setIsValid] = useState(false);
@@ -36,17 +36,19 @@ export default function Login({ onLoginSuccess }){
 
     const handleChange = (e) => {
         const { name, value, type, checked } = e.target;
-        setFormData({ ...formData, [name]: type === 'checkbox' ? checked : value });
+        setFormData({ ...formData, [name]: type  === 'checkbox' ? checked : value });
         setAuthError(false); 
     };
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        if((formData.email === "apo@a.c" && formData.password === "Apo123456?") || (formData.email === "admin@a.c" && formData.password === "Admin123456?")) {
+
+        const users = getUsers();
+        const user = users.find(u => u.email === formData.email && u.password === formData.password);
+        
+        if (user) {
             setFormData(initialValues);
-            if(onLoginSuccess) {
-                onLoginSuccess();
-            }
+            if(onLoginSuccess) onLoginSuccess();
         } else {
             setAuthError(true);
         }
@@ -99,6 +101,10 @@ export default function Login({ onLoginSuccess }){
                         {authError && <p className="text-danger text-center fw-medium">Email ya da şifre yanlış</p>}
                         <Button disabled={!isValid} color='primary' block type='submit'>Giriş Yap</Button>
                     </Form>
+                    <div className="text-center mt-3">
+                        <p className="mb-0">Şifrenizi mi unuttunuz? <span className="text-primary fw-bold" style={{ cursor: 'pointer' }} onClick={onResetClick}>Şifrenizi sıfırlayın</span></p>
+                        <p className="mb-0">Hesabınız yok mu? <span className="text-primary fw-bold" style={{ cursor: 'pointer' }} onClick={onRegisterClick}>Kayıt Olun</span></p>
+                    </div>
                 </CardBody>
             </Card>
         </div>

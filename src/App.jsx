@@ -4,6 +4,7 @@ import './App.css'
 import Login from './components/Login'
 import Register from './components/Register'
 import Success from './components/Success'
+import ResetPassword from './components/ResetPassword'
 
 
 function App() {
@@ -23,7 +24,15 @@ function App() {
         </ButtonGroup>
       </div>
 
-      {activeTab === 'login' ? <Login onLoginSuccess={() => setIsLoggedIn(true)} /> : <Register />}
+      {activeTab === 'login' && (
+        <Login 
+          onLoginSuccess={() => setIsLoggedIn(true)} 
+          onRegisterClick={() => setActiveTab('register')} 
+          onResetClick={() => setActiveTab('reset')}
+        />
+      )}
+      {activeTab === 'register' && <Register onLoginClick={() => setActiveTab('login')} />}
+      {activeTab === 'reset' && <ResetPassword onLoginClick={() => setActiveTab('login')} />}
     </div>
   )
 }

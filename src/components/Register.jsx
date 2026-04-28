@@ -1,6 +1,6 @@
 import { Button, Form, FormGroup, Label, Input, Card, CardBody, CardHeader, FormFeedback } from 'reactstrap';
 import { useEffect, useState } from 'react';
-import axios from 'axios';
+import { addUser } from './usersDb';
 
 
 const initialValues = {
@@ -8,6 +8,7 @@ const initialValues = {
     soyad: '',
     email: '',
     password: '',
+    termsAccepted: false,
 };
 
 const errorMessages = {
@@ -17,10 +18,11 @@ const errorMessages = {
     password: "En az 8 karakter, en az 1 büyük harf, en az 1 küçük harf, en az 1 sayı ve en az 1 özel karakter içermelidir",
 }
 
-export default function Register(){
-    const [formData, setFormData] = useState(initialValues );
+export default function Register({ onLoginClick }){
+    const [formData, setFormData] = useState(initialValues);
     const [errors, setErrors] = useState({ ad: false, soyad: false, email: false, password: false });
     const [isValid, setIsValid] = useState(false);
+    const [authError, setAuthError] = useState(false);
     useEffect(() => {
         const isAdValid = formData.ad.trim().length >= 3;
         const isSoyadValid = formData.soyad.trim().length >= 2;
@@ -30,26 +32,27 @@ export default function Register(){
         const isPasswordValid = passwordRegex.test(formData.password);
         
         setErrors({
-            ad: !isAdValid,
-            soyad: !isSoyadValid,
-            email: !isEmailValid,
-            password: !isPasswordValid
+            ad: formData.ad.length > 0 ? !isAdValid : false,
+            soyad: formData.soyad.length > 0 ? !isSoyadValid : false,
+            email: formData.email.length > 0 ? !isEmailValid : false,
+            password: formData.password.length > 0 ? !isPasswordValid : false
         });
 
-        setIsValid(isAdValid && isSoyadValid && isEmailValid && isPasswordValid);
+        setIsValid(isAdValid && isSoyadValid && isEmailValid && isPasswordValid && formData.termsAccepted);
     }, [formData]);
 
     const handleChange = (e) => {
-        const { name, value } = e.target;
-        setFormData({ ...formData, [name]: value });
+        const { name, value, checked, type } = e.target;
+        setFormData({ ...formData, [name]: type === 'checkbox' ? checked : value });
+        setAuthError(false); 
     };
 
     const handleSubmit = (e) => {
         e.preventDefault();
         if(isValid){
+            addUser(formData);
             alert("Kayıt başarılı!");
             setFormData(initialValues);
-            axios.post("http://localhost:3001/register")
         } else {
             alert("Lütfen formu doğru şekilde doldurun.");
         }
@@ -76,10 +79,11 @@ export default function Register(){
                             onChange={handleChange}
                             value={formData.ad}
                             invalid={errors.ad}
-                            valid={!errors.ad}
+                            valid={formData.ad.length > 0 && !errors.ad}
                             />
+                            {errors.ad && <FormFeedback>{errorMessages.ad}</FormFeedback>}
                         </FormGroup>
-                        {errors.ad && <FormFeedback>{errorMessages.ad}</FormFeedback>}
+                        
                         <FormGroup>
                             <Label for="soyad">
                             Soyad:
@@ -92,10 +96,11 @@ export default function Register(){
                             onChange={handleChange}
                             value={formData.soyad}
                             invalid={errors.soyad}
-                            valid={!errors.soyad}
+                            valid={formData.soyad.length > 0 && !errors.soyad}
                             />
+                            {errors.soyad && <FormFeedback>{errorMessages.soyad}</FormFeedback>}
                         </FormGroup>
-                        {errors.soyad && <FormFeedback>{errorMessages.soyad}</FormFeedback>}
+                    
                         <FormGroup>
                             <Label for="email">
                             Email:
@@ -108,10 +113,11 @@ export default function Register(){
                             onChange={handleChange}
                             value={formData.email}
                             invalid={errors.email}
-                            valid={!errors.email}
+                            valid={formData.email.length > 0 && !errors.email}
                             />
+                            {errors.email && <FormFeedback>{errorMessages.email}</FormFeedback>}
                         </FormGroup>
-                        {errors.email && <FormFeedback>{errorMessages.email}</FormFeedback>}
+    
                         <FormGroup>
                             <Label for="password">
                             Şifreniz:
@@ -124,14 +130,37 @@ export default function Register(){
                             onChange={handleChange}
                             value={formData.password}
                             invalid={errors.password}
-                            valid={!errors.password}
+                            valid={formData.password.length > 0 && !errors.password}
                             />
-                            </FormGroup>
-                        {errors.password && <FormFeedback>{errorMessages.password}</FormFeedback>}
+                            {errors.password && <FormFeedback>{errorMessages.password}</FormFeedback>}
+                        </FormGroup>
+                        <FormGroup check className="mb-3">
+                            <Input
+                            id="termsAccepted"
+                            name="termsAccepted"
+                            type="checkbox"
+                            onChange={handleChange}
+                            checked={formData.termsAccepted}
+                            />
+                            <Label for="termsAccepted" check>
+                                Şartları kabul ediyorum
+                            </Label>
+                        </FormGroup>
+                        {authError && <p className="text-danger text-center fw-medium">Email ya da şifre yanlış</p>}
                         <Button disabled={!isValid} color="primary" block type="submit">
                             Kayıt Ol
                         </Button>
                     </Form>
+                    <p style={{ fontSize: '13px', color: 'gray', fontStyle: 'italic', marginBottom: '15px' }}>
+                            *Adınız en az 3 karakter içermelidir. <br />
+                            *Soyadınız en az 2 karakter içermelidir. <br />
+                            *Email adresiniz geçerli bir formatta olmalıdır <br />(örneğin: ornek@a.c) <br />
+                            *Şifreniz en az 8 karakter, en az 1 büyük harf, 1 küçük harf ve 1 rakam içermelidir. <br />
+                            *Şartları kabul etmeden kayıt olamazsınız.
+                        </p>
+                    <div className="text-center mt-3">
+                        <p className="mb-0">Zaten hesabınız var mı? <span className="text-primary fw-bold" style={{ cursor: 'pointer' }} onClick={onLoginClick}>Giriş Yapın</span></p>
+                    </div>
                 </CardBody>
             </Card>
         </div>
